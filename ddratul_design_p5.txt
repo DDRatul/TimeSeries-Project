@@ -1,0 +1,49 @@
+CLASS DESIGN
+
+The classes implemented in this project are:
+
+CountryTree Class: IN project3, my class will process the country objects created by country data class and will use a struct class (Treenode) to form a binary tree data structure to store the name of the countries according to the mean of the each individual seriescode. initially this class stores all of the countryData objects from Project2 in a fix size array of 512.
+We introduce hashing in this project. Previously, we conducted linear search to iterate through the array to load the huge ammount of data, made it inefficient as it took huge amount of instructions. With using Hashmap, the private and public member functions can find out the targeted country objected with O(1) time, instead of linear search using hash table. thus, we consider the fixed size of country data array as hash table in this project. Binary tree still works in this project, its just extract the data using hashing. there are 3 helper functions to conduct hashing, to avoid colission by probing.
+Next, now we are creating a graph between all countries who share a tuple ( three conditions), and we connect the edges of the graph considering this information. For that, in our country tree class, we have introduced unordered map ADT to manage the graph nodes and edges, also set is used. there are private member variables for the map and also the public member functions are initialize, update edges etc who deals with the graph
+
+TreeNode(Nested Class): This struct class is responsible for forming the binary tree, taking root as a pointer address and use recursive functions to complete the binary tree, and uses fixed size array to store the name of the countries in binary tree according to mean value of them for each seriescode(not stores object)
+
+CountryData Class: This class stores the country name, its corresponding code, along with multiple series codes and names. Additionally, it manages time series data (years corresponding to their respective data points) for each series code. The class is responsible for loading data from a CSV file, managing linked list nodes for each time series, and handling user commands for adding, updating, and retrieving data.
+
+ListNode (Nested Class): This inner class is used to create nodes for the linked list, where each node represents a unique time series. Each node stores the series name, series code, and a Timeseries object, which manages the actual time series data. The ListNode class helps in maintaining multiple time series for a single country while keeping the dataset structured and accessible. I have used this nested class in my private section of CountryData class, as users don't need to deal with the formation of linked list, otherwise  data can be misused or corrupted. I have also created a object of Timeseries class to store each of them corresponding to their seriescode
+
+Timeseries Class: This class is responsible for managing time series data, including the years (from 1960 to 2023) and their corresponding data values. The Timeseries class dynamically allocates memory for storing data, ensuring efficient handling of large datasets. It provides functionalities such as adding and updating data, calculating mean values, checking for monotonicity, computing best-fit slopes, and printing data in chronological order. By keeping the data handling separate from the CountryData class, this class ensures modularity and separation of concerns. I have called the member functions of this class to perfrom similar activities in my CountryData class, such as adding or updating.
+
+
+PRIVATE AND PUBLIC MEMBER FUNCTIONS
+
+in the countryTree class, I have implemented some helper functions to make our recursion easier ( for build, find, delete) operations and have kept the helper functions in private member functions as user will not access them. another reason is to pass the seriesCode string to the functions, which were not possible without using the helper functions. The nested class has made developing the BST easier. As mentioned, there will be three private hashing functions which deals with the CountryCode provided the conditions in project document. Depend on that, there are three public member functions ( remove, insert, lookup), directly uses hash table.
+
+in my countryData class, load, biggest, adding, updating ,deleting, printing data functions are public and they are directly interacting with users, thus I have kept them private. Constructor and Destructors are present as well, I have deleted my linked list in destructor, thus after terminating the program, there are no chances of memory leak.To make my work easier, I have called the functions of TimeSeries class, as adding, updating, printing, and printing biggest mean, works similar with my old functions. For Country Data's case, we are just finding the correct time series and calling the old functions from Timeseries class.
+
+
+ALTERNATIVES AND JUSTIFICATION
+
+.I decided to to ignore the invalid data as well same as previous class, though I store them with the load function in my linked list, as it creates a clear idea to user which data are valid or not.
+.I could use dynamically allocated array here same as project1(Timeseries Class), but I chose LinkedList, as they are more efficient here if we compare the runtime analysis. We dont have to resize the array again if we directly use linked list, though resizing is done in Timeseries class (storing the Timeseries). It also useful traversing the linked list and deleting is more efficient and straightforward. I could use dynamically allocated array as TimeSeries Class, but as there are couple of string variables in the new CountryData Class, I decided to use linkedlist. Though, I have to create a nested class to deal with the formation and storing Data in a linked-list.
+Also, it would be possible to code without helper functions, also without recursion, using pointer to pointer approach, but for me, recursion makes more sense to build a binary tree rather then pointer to pointer or node before pointer approach.
+I created two boolean flag array to detect whether the country was occupied or previosuly occupied ( after delete), to make the lookup and insertion easier. Smart pointers and others could be used, but I though the boolean array procedure would be efficient and easier for me to understand.
+for the graph, i have used std::tuple and std:: un_ordered map with a nested map. also to track the printed or visited countries, I have used std::vector, also I have used the &auto command, which helpes to simplify the idea of the graph. I have used BFS Algorithm taught in class to find the path between two countries.
+
+
+
+RUNTIME ANALYSIS
+
+Runtime Analysis for the function "ADJACENT", worst Case (Adjacent prints the neighbour countries shared with edges in a graph )
+
+Look up the country in countrynode:
+This is done using std::unordered_map<std::string, CountryData*>, and the lookup operation is O(1) average-case.
+*/CITATION:
+According to C++ documentation, unordered_map offers constant average-time complexity for lookups due to hash-based access (cppreference.com).
+/*
+Access its neighbors from edgeRelations:
+edgeRelations is a std::unordered_map<std::string, std::unordered_map<std::string, std::set<Relationship>>>.Getting the set of neighbors is also O(1) (average-case), since it's a hash table.
+
+Iterate over all neighbors and print their names:The number of neighbors is n, and each lookup in countrynode for getting country name is again O(1) on average.
+
+So total cost of printing all neighbors is O(n) if the number of neighbours is n
